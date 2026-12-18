@@ -1,0 +1,1150 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#2563eb" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="전기하루1개념" />
+  <link rel="manifest" href="./manifest.json" />
+  <title>전기기사 하루 1개념 — 기출 핵심 & 간격 반복</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .formula-box {
+      font-family: 'Cambria Math', 'Times New Roman', Georgia, serif;
+      letter-spacing: 0.01em;
+    }
+    .fade-in {
+      animation: fadeIn 0.22s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .toast-enter {
+      animation: toastSlide 0.2s ease-out;
+    }
+    @keyframes toastSlide {
+      from { opacity: 0; transform: translate(-50%, 10px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Header -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200">
+    <div class="max-w-3xl mx-auto px-4 h-14 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0">
+        <div class="w-8 h-8 rounded-lg bg-blue-600 text-white flex items-center justify-center shrink-0">
+          <i data-lucide="zap" class="w-4 h-4"></i>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-sm sm:text-base font-bold text-slate-900 truncate leading-tight">전기기사 하루 1개념</h1>
+          <p class="text-[11px] text-slate-500 truncate hidden sm:block">전자공학 베이스 맞춤 · 10분 루틴</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <div class="flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-700 text-xs font-semibold" title="연속 학습일">
+          <i data-lucide="flame" class="w-3.5 h-3.5"></i>
+          <span id="streak-count">0</span><span>일</span>
+        </div>
+        <div class="flex items-center gap-1 px-2.5 py-1 rounded-full bg-blue-50 border border-blue-200 text-blue-700 text-xs font-semibold" title="오늘 복습 대기">
+          <i data-lucide="repeat" class="w-3.5 h-3.5"></i>
+          <span id="due-badge">0</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <nav class="max-w-3xl mx-auto px-4 flex gap-1 border-t border-slate-100 overflow-x-auto no-scrollbar">
+      <button data-tab="today" class="tab-btn flex-1 min-w-[72px] py-2.5 text-xs sm:text-sm font-semibold border-b-2 transition-colors flex items-center justify-center gap-1.5 whitespace-nowrap">
+        <i data-lucide="book-open" class="w-4 h-4"></i><span>오늘 학습</span>
+      </button>
+      <button data-tab="review" class="tab-btn flex-1 min-w-[72px] py-2.5 text-xs sm:text-sm font-semibold border-b-2 transition-colors flex items-center justify-center gap-1.5 whitespace-nowrap">
+        <i data-lucide="rotate-ccw" class="w-4 h-4"></i><span>복습 큐</span>
+      </button>
+      <button data-tab="subjects" class="tab-btn flex-1 min-w-[72px] py-2.5 text-xs sm:text-sm font-semibold border-b-2 transition-colors flex items-center justify-center gap-1.5 whitespace-nowrap">
+        <i data-lucide="layout-grid" class="w-4 h-4"></i><span>과목/진도</span>
+      </button>
+      <button data-tab="manage" class="tab-btn flex-1 min-w-[72px] py-2.5 text-xs sm:text-sm font-semibold border-b-2 transition-colors flex items-center justify-center gap-1.5 whitespace-nowrap">
+        <i data-lucide="plus-circle" class="w-4 h-4"></i><span>카드 관리</span>
+      </button>
+    </nav>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-3xl w-full mx-auto px-4 py-5 pb-12">
+    <section id="view-today" class="tab-view fade-in"></section>
+    <section id="view-review" class="tab-view hidden fade-in"></section>
+    <section id="view-subjects" class="tab-view hidden fade-in"></section>
+    <section id="view-manage" class="tab-view hidden fade-in"></section>
+  </main>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs sm:text-sm font-medium shadow-lg max-w-[90vw] text-center toast-enter"></div>
+
+  <!-- Custom Reset Modal -->
+  <div id="reset-modal" class="fixed inset-0 z-50 hidden bg-slate-900/40 backdrop-blur-[1px] flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl max-w-sm w-full p-5">
+      <h3 class="text-base font-bold text-slate-900 mb-1.5">학습 기록 초기화</h3>
+      <p class="text-sm text-slate-600 mb-5">모든 진도, 복습 일정, 직접 추가한 카드가 기본 상태로 되돌아갑니다. 계속할까요?</p>
+      <div class="flex gap-2 justify-end">
+        <button id="btn-cancel-reset" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 transition">취소</button>
+        <button id="btn-confirm-reset" class="px-4 py-2 rounded-xl text-sm font-semibold text-white bg-rose-600 hover:bg-rose-700 transition">초기화</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'jeongi_daily_v1';
+
+      const SUBJECTS = [
+        {
+          id: 'em',
+          name: '전기자기학',
+          short: '자기학',
+          tag: '전공 복습형',
+          tagColor: 'bg-indigo-50 text-indigo-700 border-indigo-200',
+          barColor: 'bg-indigo-500',
+          desc: '벡터·미적분 기초가 있어 공식의 물리적 의미만 다시 잡으면 빠른 점수 확보'
+        },
+        {
+          id: 'power',
+          name: '전력공학',
+          short: '전력',
+          tag: '개념 입문형',
+          tagColor: 'bg-sky-50 text-sky-700 border-sky-200',
+          barColor: 'bg-sky-500',
+          desc: '송배전·변전 설비 용어와 현상 원리를 이미지화해 익히기'
+        },
+        {
+          id: 'machine',
+          name: '전기기기',
+          short: '기기',
+          tag: '개념 입문형',
+          tagColor: 'bg-teal-50 text-teal-700 border-teal-200',
+          barColor: 'bg-teal-500',
+          desc: '변압기·유도기·동기기 등가회로와 핵심 관계식 위주로 반복'
+        },
+        {
+          id: 'circuit',
+          name: '회로이론·제어공학',
+          short: '회로/제어',
+          tag: '전공 복습형',
+          tagColor: 'bg-violet-50 text-violet-700 border-violet-200',
+          barColor: 'bg-violet-500',
+          desc: '전자공학의 주력 과목! 전략적 고득점 효자 과목으로 빠르게 복구'
+        },
+        {
+          id: 'kec',
+          name: '전기설비기술기준',
+          short: '설비/KEC',
+          tag: '암기 카드형',
+          tagColor: 'bg-amber-50 text-amber-700 border-amber-200',
+          barColor: 'bg-amber-500',
+          desc: '구 규정 함정을 피하고 KEC 수치 기준을 짧게 반복 암기'
+        }
+      ];
+
+      const DEFAULT_CARDS = [
+        {
+          id: 'c-em-1',
+          subject: 'em',
+          unit: '정전계',
+          title: '쿨롱의 법칙과 전계의 세기',
+          frequency: '최빈출',
+          kecValid: true,
+          formula: 'E = F / q = (1 / 4πε₀) · (Q / r²)  [V/m]',
+          summary: '점전하 Q로부터 거리 r만큼 떨어진 지점의 전계는 전하량에 비례하고 거리의 제곱에 반비례합니다. 진공의 유전율 ε₀ ≈ 8.855×10⁻¹² F/m이며, 1/(4πε₀) ≈ 9×10⁹ 입니다.',
+          eeHint: '전자공학의 정전기학 1장 그 자체예요. 상수 k = 9×10⁹만 기억하면 대부분의 단위·비례 문제는 암산으로 풀립니다.',
+          question: '진공 중에 10 μC의 점전하가 놓여 있을 때, 이 전하로부터 3 m 떨어진 지점의 전계의 세기[V/m]는?',
+          choices: ['1,000', '3,000', '10,000', '30,000'],
+          answerIndex: 2,
+          explanation: 'E = 9×10⁹ × (10×10⁻⁶) / 3² = (9×10⁹ × 10⁻⁵) / 9 = 10⁴ = 10,000 [V/m] 입니다.'
+        },
+        {
+          id: 'c-em-2',
+          subject: 'em',
+          unit: '정전계',
+          title: '도체 구 내부와 외부의 전계·전위',
+          frequency: '빈출',
+          kecValid: true,
+          formula: '내부(r < R): E = 0,  V = V₀ (일정)  |  외부(r ≥ R): E ∝ 1/r²,  V ∝ 1/r',
+          summary: '대전된 도체 구의 전하는 모두 표면에만 분포합니다. 따라서 구 내부에는 전계가 0이고, 전위는 표면 전위와 같은 값으로 일정합니다.',
+          eeHint: '패러데이 케이지(전자기 차폐)와 같은 원리예요. "도체 내부 E = 0 → 미분이 0이니 V는 상수!"로 연결하면 안 까먹습니다.',
+          question: '반지름 a [m]인 대전된 도체 구의 내부(중심에서 거리 r < a)에 대한 설명으로 옳은 것은?',
+          choices: [
+            '전계는 0이고 전위도 0이다.',
+            '전계는 0이고 전위는 표면과 같다.',
+            '전계는 중심에서 최대이고 전위는 일정하다.',
+            '전계와 전위 모두 거리에 반비례한다.'
+          ],
+          answerIndex: 1,
+          explanation: '도체 내부에는 알짜 전하가 없으므로 가우스 법칙에 의해 E = 0입니다. E = -dV/dr = 0이므로 전위 V는 상수(표면 전위와 동일)가 됩니다.'
+        },
+        {
+          id: 'c-circuit-1',
+          subject: 'circuit',
+          unit: '교류회로',
+          title: 'RLC 직렬공진 주파수',
+          frequency: '최빈출',
+          kecValid: true,
+          formula: 'ω₀ = 1 / √(LC)   ⇒   f₀ = 1 / (2π√(LC))  [Hz]',
+          summary: '유도리액턴스(X_L = ωL)와 용량리액턴스(X_C = 1/ωC)가 같아져 서로 상쇄되는 조건이 직렬공진입니다. 이때 임피던스는 최소(Z = R), 전류는 최대가 됩니다.',
+          eeHint: '대역통과 필터(BPF) 중심주파수와 똑같습니다. 공진 시 L과 C 양단 전압이 Q배로 뛸 수 있다는 점도 자주 나옵니다.',
+          question: 'R = 10 Ω, L = 10 mH, C = 10 μF인 RLC 직렬회로에서 공진 각주파수 ω₀ [rad/s]는?',
+          choices: ['100', '316', '1,000', '3,162'],
+          answerIndex: 3,
+          explanation: 'ω₀ = 1 / √(L·C) = 1 / √(10×10⁻³ × 10×10⁻⁶) = 1 / √(10⁻⁷) = 10³·⁵ ≈ 3,162 [rad/s] 입니다.'
+        },
+        {
+          id: 'c-circuit-2',
+          subject: 'circuit',
+          unit: '제어공학',
+          title: '단위계단입력과 정상상태 오차',
+          frequency: '최빈출',
+          kecValid: true,
+          formula: 'e_ss = 1 / (1 + K_p),   K_p = lim(s→0) G(s)',
+          summary: '단위 피드백 제어계에서 단위계단입력(1/s)이 들어올 때의 정상위치오차는 위치오차상수 K_p로 결정됩니다. 개루프 전달함수 G(s)에 적분기(1/s)가 1개 이상(1형 이상)이면 e_ss = 0입니다.',
+          eeHint: '신호및시스템의 최종값 정리 lim(s→0) sE(s)에서 그대로 유도돼요. 적분기(I 제어)가 왜 정상편차를 없애는지 바로 이해되죠.',
+          question: '단위 피드백 제어계의 개루프 전달함수가 G(s) = 4 / (s + 2)일 때, 단위계단입력에 대한 정상위치오차는?',
+          choices: ['0', '1/3', '1/2', '2/3'],
+          answerIndex: 1,
+          explanation: 'K_p = lim(s→0) [4 / (s + 2)] = 2. 따라서 정상위치오차 e_ss = 1 / (1 + K_p) = 1 / (1 + 2) = 1/3 입니다.'
+        },
+        {
+          id: 'c-power-1',
+          subject: 'power',
+          unit: '송전선로',
+          title: '코로나 현상과 방지 대책',
+          frequency: '최빈출',
+          kecValid: true,
+          formula: 'E₀ = 24.3 m₀ m₁ δ d ln(2D/d)   (임계전압)',
+          summary: '초고압 송전선 주변 공기의 절연이 국부적으로 파괴되어 옅은 빛과 소리를 내며 전력 손실·통신 유도장해를 일으키는 현상입니다. 핵심 방지책은 전선의 등가 반지름(d)을 키우는 것입니다.',
+          eeHint: '뾰족한 곳(작은 반지름)에 전계가 몰리는 현상과 같아요. 그래서 굵은 전선, 복도체(다도체), 중공도체를 씁니다.',
+          question: '송전선로의 코로나 현상을 방지하기 위한 대책으로 옳지 않은 것은?',
+          choices: [
+            '복도체(다도체)를 사용한다.',
+            '전선의 굵기를 굵게 한다.',
+            '선간 거리를 가깝게 한다.',
+            '중공도체를 사용한다.'
+          ],
+          answerIndex: 2,
+          explanation: '코로나 방지책은 선간 거리(D)를 넓게 하고, 전선의 외경(d)을 키우는 것(복도체, 굵은 전선, 중공도체, 가선금구 개선)입니다.'
+        },
+        {
+          id: 'c-power-2',
+          subject: 'power',
+          unit: '송전특성',
+          title: '역률 개선과 송전 전력손실의 관계',
+          frequency: '최빈출',
+          kecValid: true,
+          formula: 'P_L = 3 I² R = (P² R) / (V² cos²θ)   ⇒   P_L ∝ 1 / cos²θ',
+          summary: '동일한 유효전력 P와 전압 V를 보낼 때, 역률(cosθ)이 낮아지면 전류가 커지고 전력손실은 역률의 제곱에 반비례하여 급격히 증가합니다.',
+          eeHint: '역률이 0.5면 손실이 1배가 아니라 4배! 제곱(cos²θ)이 핵심 포인트입니다.',
+          question: '동일한 부하 전력과 선간전압에서 송전선로의 역률이 0.8에서 1.0으로 개선되면 전력손실은 약 몇 % 감소하는가?',
+          choices: ['20%', '28%', '36%', '44%'],
+          answerIndex: 2,
+          explanation: 'P_L ∝ 1/cos²θ 이므로 개선 전 대비 개선 후 비율은 (0.8/1.0)² = 0.64 입니다. 따라서 손실은 1 - 0.64 = 36% 감소합니다.'
+        },
+        {
+          id: 'c-machine-1',
+          subject: 'machine',
+          unit: '변압기',
+          title: '변압기 권수비와 임피던스 환산',
+          frequency: '최빈출',
+          kecValid: true,
+          formula: 'a = N₁/N₂ = V₁/V₂ = I₂/I₁,   Z₁′ = a² · Z₂',
+          summary: '변압기 2차 측의 임피던스를 1차 측으로 환산할 때는 권수비의 제곱(a²)을 곱합니다. 반대로 1차 측을 2차 측으로 넘길 때는 a²으로 나눕니다.',
+          eeHint: '전압은 a배, 전류는 1/a배니까 Z = V/I = a²배! 임피던스 매칭(audio/RF) 개념 그대로예요.',
+          question: '권수비 a = 10인 단상 변압기의 2차 측 임피던스가 2 Ω일 때, 1차 측으로 환산한 임피던스[Ω]는?',
+          choices: ['0.02', '0.2', '20', '200'],
+          answerIndex: 3,
+          explanation: 'Z₁′ = a² · Z₂ = 10² × 2 = 200 [Ω] 입니다.'
+        },
+        {
+          id: 'c-machine-2',
+          subject: 'machine',
+          unit: '유도전동기',
+          title: '동기속도와 슬립(Slip)',
+          frequency: '최빈출',
+          kecValid: true,
+          formula: 'N_s = 120 f / P  [rpm],   s = (N_s - N) / N_s',
+          summary: '회전자계의 속도인 동기속도 N_s보다 실제 회전자 속도 N이 약간 느리게 돌아야 유도전류가 생깁니다. 이 속도 차의 비율이 슬립 s입니다.',
+          eeHint: '동기속도 공식 120f/P는 전기기기 전체를 관통하는 필수 공식이에요. 60Hz 4극이면 1800 rpm을 바로 외워두면 빠릅니다.',
+          question: '주파수 60 Hz, 4극인 3상 유도전동기의 회전자 속도가 1,710 rpm일 때 슬립[%]은?',
+          choices: ['2%', '3%', '5%', '8%'],
+          answerIndex: 2,
+          explanation: '동기속도 N_s = (120 × 60) / 4 = 1,800 rpm. 슬립 s = (1,800 - 1,710) / 1,800 = 90 / 1,800 = 0.05 (5%) 입니다.'
+        },
+        {
+          id: 'c-kec-1',
+          subject: 'kec',
+          unit: 'KEC 111.1 일반사항',
+          title: '전압의 구분 (저압·고압·특고압)',
+          frequency: '최빈출',
+          kecValid: true,
+          formula: '저압: AC ≤ 1,000V, DC ≤ 1,500V  |  고압: 초과 ~ 7,000V  |  특고압: > 7,000V',
+          summary: '현행 KEC 기준으로 교류 저압은 1,000V 이하(구 600V), 직류 저압은 1,500V 이하(구 750V)입니다. 고압 상한과 특고압 기준은 교류·직류 모두 7,000V(7kV)입니다.',
+          eeHint: '과거 기출(2020년 이전)에는 AC 600V / DC 750V로 적혀 있으니 무조건 현행 KEC 수치로 덮어써야 해요!',
+          question: '한국전기설비규정(KEC)에서 정의하는 "저압"의 범위로 옳은 것은?',
+          choices: [
+            '교류 600 V 이하, 직류 750 V 이하',
+            '교류 1,000 V 이하, 직류 1,500 V 이하',
+            '교류 1,500 V 이하, 직류 1,000 V 이하',
+            '교류 1,000 V 이하, 직류 1,000 V 이하'
+          ],
+          answerIndex: 1,
+          explanation: 'KEC(한국전기설비규정)에 따라 저압은 교류 1,000 V(1 kV) 이하, 직류 1,500 V(1.5 kV) 이하입니다.'
+        },
+        {
+          id: 'c-kec-2',
+          subject: 'kec',
+          unit: 'KEC 232.3.1 배선설비',
+          title: '저압 옥내배선 사용전선의 최소 굵기',
+          frequency: '빈출',
+          kecValid: true,
+          formula: '원칙: 단면적 2.5 mm² 이상 연동선',
+          summary: '저압 옥내배선에 사용하는 전선은 원칙적으로 단면적 2.5 mm² 이상의 연동선(또는 동등 이상의 강도와 굵기)을 사용해야 합니다. 제어회로·전광표시장치 등은 일정 조건 하에 1.5 mm² 예외가 있습니다.',
+          eeHint: '예전 지름(mm) 기준에서 단면적(mm²) 기준으로 바뀌었어요. 숫자 "2.5 mm²"만 확실히 잡아두세요.',
+          question: '한국전기설비규정(KEC)에 따라 저압 옥내배선에 사용하는 전선은 원칙적으로 단면적 몇 mm² 이상의 연동선을 사용하여야 하는가?',
+          choices: ['1.0 mm²', '1.5 mm²', '2.5 mm²', '4.0 mm²'],
+          answerIndex: 2,
+          explanation: 'KEC 규정에 따라 저압 옥내배선의 전선은 원칙적으로 단면적 2.5 mm² 이상의 연동선 또는 이와 동등 이상의 세기와 굵기를 가진 것을 사용합니다.'
+        }
+      ];
+
+      function todayStr() {
+        const d = new Date();
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${y}-${m}-${day}`;
+      }
+
+      function addDays(dateStr, days) {
+        const [y, m, d] = dateStr.split('-').map(Number);
+        const dt = new Date(y, m - 1, d);
+        dt.setDate(dt.getDate() + days);
+        const yy = dt.getFullYear();
+        const mm = String(dt.getMonth() + 1).padStart(2, '0');
+        const dd = String(dt.getDate()).padStart(2, '0');
+        return `${yy}-${mm}-${dd}`;
+      }
+
+      function defaultState() {
+        return {
+          cards: JSON.parse(JSON.stringify(DEFAULT_CARDS)),
+          progress: {}, // { [cardId]: { level: 'new'|'again'|'hard'|'good', interval: number, nextDue: 'YYYY-MM-DD', attempts: number, correct: number } }
+          streak: 0,
+          lastStudyDate: null,
+          activeTab: 'today',
+          currentCardId: DEFAULT_CARDS[0].id,
+          reviewSubjectFilter: 'all',
+          subjectFilter: 'all',
+          searchQuery: ''
+        };
+      }
+
+      function validCard(card) {
+        const nonempty = value => typeof value === 'string' && value.trim().length > 0;
+        return card && nonempty(card.id) && !(card.id in Object.prototype)
+          && SUBJECTS.some(subject => subject.id === card.subject)
+          && ['unit', 'title', 'formula', 'summary', 'question', 'explanation'].every(key => nonempty(card[key]))
+          && Array.isArray(card.choices) && card.choices.length === 4 && card.choices.every(nonempty)
+          && Number.isInteger(card.answerIndex) && card.answerIndex >= 0 && card.answerIndex < 4;
+      }
+
+      function restoreState(data) {
+        if (Array.isArray(data)) data = { cards: data };
+        const { cards, progress = {}, streak = 0, lastStudyDate = null, currentCardId } = data;
+        if (!Array.isArray(cards) || !cards.length || !cards.every(validCard)) throw Error('cards');
+        const ids = new Set(cards.map(card => card.id));
+        const count = n => Number.isSafeInteger(n) && n >= 0;
+        const date = d => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d) && addDays(d, 0) === d;
+        if (ids.size !== cards.length || !count(streak) || (lastStudyDate !== null && !date(lastStudyDate))
+            || !progress || typeof progress !== 'object' || Array.isArray(progress)) throw Error('backup');
+        for (const [id, p] of Object.entries(progress)) {
+          if (!ids.has(id) || !p || !['again', 'hard', 'good'].includes(p.level)
+              || !date(p.nextDue) || !count(p.interval) || !count(p.correct)
+              || !count(p.attempts) || p.correct > p.attempts) throw Error('progress');
+        }
+        return { ...defaultState(), cards, progress, streak, lastStudyDate,
+          currentCardId: ids.has(currentCardId) ? currentCardId : cards[0].id };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) return restoreState(JSON.parse(raw));
+        } catch {
+          showToast('저장된 기록을 읽지 못했습니다. 기본 카드로 시작합니다.');
+        }
+        return defaultState();
+      }
+
+      function snapshot({ cards, progress, streak, lastStudyDate, currentCardId }) {
+        return { cards, progress, streak, lastStudyDate, currentCardId };
+      }
+
+      function saveState(source = state) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(snapshot(source)));
+          return true;
+        } catch {
+          showToast('저장하지 못했습니다. 브라우저 저장 공간과 설정을 확인해 주세요.');
+          return false;
+        }
+      }
+
+      let state = loadState();
+      // Ephemeral UI state for current card interaction
+      let selectedChoice = null;
+      let answerRevealed = false;
+
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.remove('hidden');
+        clearTimeout(el._timer);
+        el._timer = setTimeout(() => el.classList.add('hidden'), 2400);
+      }
+
+      function escapeHtml(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#039;');
+      }
+
+      function getSubjectMeta(id) {
+        return SUBJECTS.find(s => s.id === id) || SUBJECTS[0];
+      }
+
+      function getDueCards() {
+        const t = todayStr();
+        return state.cards.filter(c => {
+          const p = state.progress[c.id];
+          if (!p || !p.nextDue) return false;
+          return p.nextDue <= t && (p.level === 'again' || p.level === 'hard' || p.level === 'good');
+        });
+      }
+
+      function updateHeader() {
+        document.getElementById('streak-count').textContent = state.streak;
+        document.getElementById('due-badge').textContent = getDueCards().length;
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+          const active = btn.dataset.tab === state.activeTab;
+          btn.className = `tab-btn flex-1 min-w-[72px] py-2.5 text-xs sm:text-sm font-semibold border-b-2 transition-colors flex items-center justify-center gap-1.5 whitespace-nowrap ${
+            active
+              ? 'border-blue-600 text-blue-600'
+              : 'border-transparent text-slate-500 hover:text-slate-800'
+          }`;
+        });
+      }
+
+      function switchTab(tab) {
+        state.activeTab = tab;
+        document.querySelectorAll('.tab-view').forEach(v => v.classList.add('hidden'));
+        const target = document.getElementById(`view-${tab}`);
+        if (target) target.classList.remove('hidden');
+        updateHeader();
+        renderActiveTab();
+        if (window.lucide) lucide.createIcons();
+      }
+
+      function pickNextRecommendedCard(excludeId) {
+        const t = todayStr();
+        // 1. Due review cards first
+        const due = getDueCards().filter(c => c.id !== excludeId);
+        if (due.length > 0) return due[0];
+        // 2. Unseen cards next
+        const unseen = state.cards.filter(c => !state.progress[c.id] && c.id !== excludeId);
+        if (unseen.length > 0) return unseen[0];
+        // 3. Fallback cycle
+        const idx = state.cards.findIndex(c => c.id === excludeId);
+        return state.cards[(idx + 1) % state.cards.length];
+      }
+
+      function recordStudyActivity() {
+        const t = todayStr();
+        if (state.lastStudyDate === t) return;
+        const yesterday = addDays(t, -1);
+        if (state.lastStudyDate === yesterday) {
+          state.streak += 1;
+        } else {
+          state.streak = 1;
+        }
+        state.lastStudyDate = t;
+      }
+
+      function rateCard(cardId, rating) {
+        const t = todayStr();
+        const prev = state.progress[cardId] || { level: 'new', interval: 0, attempts: 0, correct: 0 };
+        let nextInterval = 1;
+        if (rating === 'again') {
+          nextInterval = 1;
+        } else if (rating === 'hard') {
+          nextInterval = prev.interval >= 3 ? Math.round(prev.interval * 1.5) : 3;
+        } else if (rating === 'good') {
+          nextInterval = prev.interval >= 7 ? Math.round(prev.interval * 2) : 7;
+        }
+
+        const isCorrect = selectedChoice === (state.cards.find(c => c.id === cardId)?.answerIndex);
+        state.progress[cardId] = {
+          level: rating,
+          interval: nextInterval,
+          nextDue: addDays(t, nextInterval),
+          attempts: prev.attempts + (selectedChoice !== null ? 1 : 0),
+          correct: prev.correct + (selectedChoice !== null && isCorrect ? 1 : 0)
+        };
+
+        recordStudyActivity();
+        state.currentCardId = pickNextRecommendedCard(cardId).id;
+        const saved = saveState();
+        updateHeader();
+
+        const label = rating === 'again' ? '내일 다시 볼게요' : rating === 'hard' ? `${nextInterval}일 뒤 복습` : `${nextInterval}일 뒤 복습 (완료!)`;
+        if (saved) showToast(`저장됨: ${label}`);
+
+        selectedChoice = null;
+        answerRevealed = false;
+        renderToday();
+        if (window.lucide) lucide.createIcons();
+      }
+
+      function openCard(cardId) {
+        state.currentCardId = cardId;
+        selectedChoice = null;
+        answerRevealed = false;
+        switchTab('today');
+      }
+
+      function renderToday() {
+        const container = document.getElementById('view-today');
+        const card = state.cards.find(c => c.id === state.currentCardId) || state.cards[0];
+        if (!card) {
+          container.innerHTML = `<div class="bg-white rounded-2xl border border-slate-200 p-8 text-center text-slate-500">학습할 카드가 없습니다. '카드 관리' 탭에서 새 카드를 추가해 보세요.</div>`;
+          return;
+        }
+
+        const sub = getSubjectMeta(card.subject);
+        const prog = state.progress[card.id];
+        const cardIdx = state.cards.findIndex(c => c.id === card.id) + 1;
+        const doneCount = Object.keys(state.progress).length;
+        const pct = Math.round((doneCount / state.cards.length) * 100);
+
+        const choicesHtml = card.choices.map((ch, idx) => {
+          let cls = 'border-slate-200 bg-white hover:border-blue-400 hover:bg-blue-50/40 text-slate-800';
+          let badge = `<span class="w-6 h-6 rounded-full border border-slate-300 text-xs font-semibold flex items-center justify-center shrink-0 text-slate-500">${idx + 1}</span>`;
+          if (selectedChoice !== null) {
+            if (idx === card.answerIndex) {
+              cls = 'border-emerald-500 bg-emerald-50 text-emerald-900';
+              badge = `<span class="w-6 h-6 rounded-full bg-emerald-500 text-white text-xs font-bold flex items-center justify-center shrink-0">✓</span>`;
+            } else if (idx === selectedChoice) {
+              cls = 'border-rose-400 bg-rose-50 text-rose-900';
+              badge = `<span class="w-6 h-6 rounded-full bg-rose-500 text-white text-xs font-bold flex items-center justify-center shrink-0">✕</span>`;
+            } else {
+              cls = 'border-slate-100 bg-slate-50 text-slate-400';
+            }
+          }
+          return `
+            <button data-choice="${idx}" class="choice-btn w-full text-left p-3.5 rounded-xl border-2 transition flex items-center gap-3 ${cls}">
+              ${badge}
+              <span class="text-sm leading-snug">${escapeHtml(ch)}</span>
+            </button>
+          `;
+        }).join('');
+
+        let feedbackBanner = '';
+        if (selectedChoice !== null) {
+          const isRight = selectedChoice === card.answerIndex;
+          feedbackBanner = `
+            <div class="mt-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold flex items-center gap-2 ${
+              isRight ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' : 'bg-rose-50 text-rose-800 border border-rose-200'
+            }">
+              <i data-lucide="${isRight ? 'check-circle-2' : 'alert-circle'}" class="w-4 h-4 shrink-0"></i>
+              <span>${isRight ? '정답이에요! 감이 살아있네요.' : `아쉬워요. 정답은 ${card.answerIndex + 1}번입니다.`}</span>
+            </div>
+          `;
+        }
+
+        container.innerHTML = `
+          <!-- Top Mini Status Bar -->
+          <div class="flex items-center justify-between gap-3 mb-4">
+            <div class="flex items-center gap-2 text-xs text-slate-500">
+              <span class="font-semibold text-slate-700">전체 진도 ${doneCount}/${state.cards.length}</span>
+              <span>(${pct}%)</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button id="btn-prev-card" class="p-1.5 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50" title="이전 카드">
+                <i data-lucide="chevron-left" class="w-4 h-4"></i>
+              </button>
+              <span class="text-xs font-medium text-slate-500 min-w-[44px] text-center">${cardIdx} / ${state.cards.length}</span>
+              <button id="btn-next-card" class="p-1.5 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50" title="다음 카드">
+                <i data-lucide="chevron-right" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Concept Card -->
+          <article class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden mb-5">
+            <div class="p-5 sm:p-6">
+              <div class="flex flex-wrap items-center gap-2 mb-3">
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold border ${sub.tagColor}">${escapeHtml(sub.name)}</span>
+                <span class="px-2 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-600">${escapeHtml(card.unit)}</span>
+                <span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200">${escapeHtml(card.frequency)}</span>
+                ${card.subject === 'kec' && card.kecValid ? `<span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">KEC 학습</span>` : ''}
+                ${prog ? `<span class="ml-auto text-[11px] font-medium text-slate-400">다음 복습: ${prog.nextDue}</span>` : `<span class="ml-auto text-[11px] font-semibold text-blue-600">NEW</span>`}
+              </div>
+
+              <h2 class="text-lg sm:text-xl font-bold text-slate-900 mb-3 leading-snug">${escapeHtml(card.title)}</h2>
+
+              <div class="formula-box bg-slate-900 text-slate-50 rounded-xl px-4 py-3.5 text-sm sm:text-base font-medium mb-4 overflow-x-auto whitespace-nowrap">
+                ${escapeHtml(card.formula)}
+              </div>
+
+              <p class="text-sm sm:text-[15px] text-slate-700 leading-relaxed mb-4">${escapeHtml(card.summary)}</p>
+
+              <div class="bg-blue-50/70 border border-blue-100 rounded-xl p-3.5 flex gap-2.5">
+                <i data-lucide="lightbulb" class="w-4 h-4 text-blue-600 shrink-0 mt-0.5"></i>
+                <div class="text-xs sm:text-sm text-blue-950 leading-relaxed">
+                  <span class="font-semibold text-blue-700">전자공학 리마인드:</span> ${escapeHtml(card.eeHint)}
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Problem Card -->
+          <article class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="inline-flex items-center gap-1.5 text-xs font-bold text-blue-600 uppercase tracking-wide">
+                <i data-lucide="pen-tool" class="w-3.5 h-3.5"></i>
+                오늘의 기출 응용 1문제
+              </span>
+              <button id="btn-toggle-explain" class="text-xs font-semibold text-slate-500 hover:text-blue-600 flex items-center gap-1">
+                <i data-lucide="${answerRevealed ? 'eye-off' : 'eye'}" class="w-3.5 h-3.5"></i>
+                <span>${answerRevealed ? '해설 숨기기' : '해설 바로 보기'}</span>
+              </button>
+            </div>
+
+            <p class="text-sm sm:text-[15px] font-semibold text-slate-900 leading-relaxed mb-4">${escapeHtml(card.question)}</p>
+
+            <div class="space-y-2.5">
+              ${choicesHtml}
+            </div>
+
+            ${feedbackBanner}
+
+            ${answerRevealed ? `
+              <div class="mt-4 p-4 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-700 leading-relaxed fade-in">
+                <div class="font-bold text-slate-900 mb-1">정답: ${card.answerIndex + 1}번 — ${escapeHtml(card.choices[card.answerIndex])}</div>
+                <p>${escapeHtml(card.explanation)}</p>
+              </div>
+            ` : ''}
+
+            <!-- Spaced Repetition Controls -->
+            <div class="mt-6 pt-5 border-t border-slate-100">
+              <p class="text-xs font-medium text-slate-500 mb-2.5 text-center">오늘 이해도는 어땠나요? 복습 주기가 자동 예약됩니다.</p>
+              <div class="grid grid-cols-3 gap-2">
+                <button data-rate="again" class="rate-btn py-2.5 px-2 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs sm:text-sm font-bold transition flex flex-col items-center">
+                  <span>다시 보기</span>
+                  <span class="text-[11px] font-medium opacity-80">내일</span>
+                </button>
+                <button data-rate="hard" class="rate-btn py-2.5 px-2 rounded-xl border border-amber-200 bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs sm:text-sm font-bold transition flex flex-col items-center">
+                  <span>헷갈림</span>
+                  <span class="text-[11px] font-medium opacity-80">3일 뒤</span>
+                </button>
+                <button data-rate="good" class="rate-btn py-2.5 px-2 rounded-xl border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs sm:text-sm font-bold transition flex flex-col items-center">
+                  <span>완벽 이해</span>
+                  <span class="text-[11px] font-medium opacity-80">7일+ 뒤</span>
+                </button>
+              </div>
+            </div>
+          </article>
+        `;
+
+        // Attach listeners
+        container.querySelector('#btn-prev-card').addEventListener('click', () => {
+          const i = state.cards.findIndex(c => c.id === card.id);
+          const prev = state.cards[(i - 1 + state.cards.length) % state.cards.length];
+          state.currentCardId = prev.id;
+          selectedChoice = null;
+          answerRevealed = false;
+          saveState();
+          renderToday();
+          if (window.lucide) lucide.createIcons();
+        });
+
+        container.querySelector('#btn-next-card').addEventListener('click', () => {
+          const i = state.cards.findIndex(c => c.id === card.id);
+          const next = state.cards[(i + 1) % state.cards.length];
+          state.currentCardId = next.id;
+          selectedChoice = null;
+          answerRevealed = false;
+          saveState();
+          renderToday();
+          if (window.lucide) lucide.createIcons();
+        });
+
+        container.querySelector('#btn-toggle-explain').addEventListener('click', () => {
+          answerRevealed = !answerRevealed;
+          renderToday();
+          if (window.lucide) lucide.createIcons();
+        });
+
+        container.querySelectorAll('.choice-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            if (selectedChoice !== null) return;
+            selectedChoice = Number(btn.dataset.choice);
+            answerRevealed = true;
+            renderToday();
+            if (window.lucide) lucide.createIcons();
+          });
+        });
+
+        container.querySelectorAll('.rate-btn').forEach(btn => {
+          btn.addEventListener('click', () => rateCard(card.id, btn.dataset.rate));
+        });
+      }
+
+      function renderReview() {
+        const container = document.getElementById('view-review');
+        const t = todayStr();
+        const tracked = state.cards
+          .filter(c => state.progress[c.id])
+          .filter(c => state.reviewSubjectFilter === 'all' || c.subject === state.reviewSubjectFilter)
+          .sort((a, b) => (state.progress[a.id].nextDue || '').localeCompare(state.progress[b.id].nextDue || ''));
+
+        const dueCount = tracked.filter(c => state.progress[c.id].nextDue <= t).length;
+        const weakCount = tracked.filter(c => state.progress[c.id].level === 'again' || state.progress[c.id].level === 'hard').length;
+
+        const filterPills = [
+          { id: 'all', name: '전체' },
+          ...SUBJECTS.map(s => ({ id: s.id, name: s.short }))
+        ].map(f => `
+          <button data-rfilter="${f.id}" class="rfilter-btn px-3 py-1.5 rounded-full text-xs font-semibold border transition whitespace-nowrap ${
+            state.reviewSubjectFilter === f.id
+              ? 'bg-slate-900 text-white border-slate-900'
+              : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
+          }">${escapeHtml(f.name)}</button>
+        `).join('');
+
+        const listHtml = tracked.length === 0 ? `
+          <div class="bg-white rounded-2xl border border-dashed border-slate-300 p-8 text-center">
+            <p class="text-sm font-semibold text-slate-700 mb-1">아직 복습 예약된 카드가 없어요</p>
+            <p class="text-xs text-slate-500 mb-4">'오늘 학습'에서 이해도를 선택하면 자동으로 이곳에 쌓입니다.</p>
+            <button id="btn-go-today" class="px-4 py-2 rounded-xl bg-blue-600 text-white text-xs font-semibold hover:bg-blue-700">오늘 학습하러 가기</button>
+          </div>
+        ` : tracked.map(c => {
+          const sub = getSubjectMeta(c.subject);
+          const p = state.progress[c.id];
+          const isDue = p.nextDue <= t;
+          const levelMap = {
+            again: { text: '다시 보기', cls: 'bg-rose-50 text-rose-700 border-rose-200' },
+            hard: { text: '헷갈림', cls: 'bg-amber-50 text-amber-800 border-amber-200' },
+            good: { text: '완벽 이해', cls: 'bg-emerald-50 text-emerald-700 border-emerald-200' }
+          };
+          const lv = levelMap[p.level] || levelMap.hard;
+          return `
+            <div class="bg-white rounded-xl border ${isDue ? 'border-blue-300 shadow-sm' : 'border-slate-200'} p-4 flex items-center justify-between gap-3">
+              <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-1.5 mb-1">
+                  <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold border ${sub.tagColor}">${escapeHtml(sub.short)}</span>
+                  <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold border ${lv.cls}">${lv.text}</span>
+                  ${isDue ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-blue-600 text-white">복습 필요</span>` : ''}
+                </div>
+                <p class="text-sm font-bold text-slate-900 truncate">${escapeHtml(c.title)}</p>
+                <p class="text-xs text-slate-500 mt-0.5">다음 복습일: ${p.nextDue} · 누적 정답 ${p.correct}/${p.attempts}</p>
+              </div>
+              <button data-open="${escapeHtml(c.id)}" class="open-card-btn px-3 py-2 rounded-xl bg-slate-100 hover:bg-blue-600 hover:text-white text-slate-700 text-xs font-semibold transition shrink-0">풀기</button>
+            </div>
+          `;
+        }).join('');
+
+        container.innerHTML = `
+          <div class="grid grid-cols-2 gap-3 mb-4">
+            <div class="bg-white rounded-2xl border border-slate-200 p-4">
+              <p class="text-xs text-slate-500 font-medium">오늘 복습 대기</p>
+              <p class="text-2xl font-bold text-blue-600 mt-1">${dueCount}<span class="text-sm font-medium text-slate-400 ml-1">개</span></p>
+            </div>
+            <div class="bg-white rounded-2xl border border-slate-200 p-4">
+              <p class="text-xs text-slate-500 font-medium">다시/헷갈림 카드</p>
+              <p class="text-2xl font-bold text-amber-600 mt-1">${weakCount}<span class="text-sm font-medium text-slate-400 ml-1">개</span></p>
+            </div>
+          </div>
+
+          <div class="flex gap-1.5 overflow-x-auto pb-2 mb-3">
+            ${filterPills}
+          </div>
+
+          <div class="space-y-2.5">
+            ${listHtml}
+          </div>
+        `;
+
+        const goBtn = container.querySelector('#btn-go-today');
+        if (goBtn) goBtn.addEventListener('click', () => switchTab('today'));
+
+        container.querySelectorAll('.rfilter-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.reviewSubjectFilter = btn.dataset.rfilter;
+            renderReview();
+          });
+        });
+
+        container.querySelectorAll('.open-card-btn').forEach(btn => {
+          btn.addEventListener('click', () => openCard(btn.dataset.open));
+        });
+      }
+
+      function renderSubjects() {
+        const container = document.getElementById('view-subjects');
+
+        const cardsHtml = SUBJECTS.map(sub => {
+          const list = state.cards.filter(c => c.subject === sub.id);
+          const done = list.filter(c => state.progress[c.id]).length;
+          const pct = list.length ? Math.round((done / list.length) * 100) : 0;
+          return `
+            <button data-sfilter="${sub.id}" class="sfilter-card text-left bg-white rounded-2xl border ${state.subjectFilter === sub.id ? 'border-blue-500 ring-2 ring-blue-100' : 'border-slate-200 hover:border-slate-300'} p-4 transition">
+              <div class="flex items-start justify-between gap-2 mb-2">
+                <div>
+                  <h3 class="text-sm font-bold text-slate-900">${escapeHtml(sub.name)}</h3>
+                  <span class="inline-block mt-1 px-2 py-0.5 rounded-full text-[11px] font-semibold border ${sub.tagColor}">${escapeHtml(sub.tag)}</span>
+                </div>
+                <span class="text-xs font-bold text-slate-600">${done}/${list.length}</span>
+              </div>
+              <p class="text-xs text-slate-500 leading-relaxed mb-3">${escapeHtml(sub.desc)}</p>
+              <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                <div class="h-full ${sub.barColor} rounded-full transition-all" style="width:${pct}%"></div>
+              </div>
+            </button>
+          `;
+        }).join('');
+
+        const q = state.searchQuery.trim().toLowerCase();
+        const filtered = state.cards.filter(c => {
+          const matchSub = state.subjectFilter === 'all' || c.subject === state.subjectFilter;
+          const matchQ = !q || c.title.toLowerCase().includes(q) || c.unit.toLowerCase().includes(q) || c.formula.toLowerCase().includes(q);
+          return matchSub && matchQ;
+        });
+
+        const listRows = filtered.length === 0
+          ? `<div class="p-6 text-center text-sm text-slate-500">조건에 맞는 카드가 없습니다.</div>`
+          : filtered.map(c => {
+            const sub = getSubjectMeta(c.subject);
+            const p = state.progress[c.id];
+            return `
+              <button data-open="${escapeHtml(c.id)}" class="open-card-btn w-full text-left px-4 py-3.5 hover:bg-slate-50 transition flex items-center justify-between gap-3 border-b border-slate-100 last:border-b-0">
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5 mb-0.5">
+                    <span class="text-[11px] font-semibold text-slate-500">${escapeHtml(sub.short)} · ${escapeHtml(c.unit)}</span>
+                    ${c.subject === 'kec' && c.kecValid ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700">KEC</span>` : ''}
+                  </div>
+                  <p class="text-sm font-semibold text-slate-900 truncate">${escapeHtml(c.title)}</p>
+                </div>
+                <span class="text-xs font-semibold shrink-0 ${p ? 'text-emerald-600' : 'text-blue-600'}">${p ? '학습됨' : '미학습'}</span>
+              </button>
+            `;
+          }).join('');
+
+        container.innerHTML = `
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-5">
+            ${cardsHtml}
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden">
+            <div class="p-3.5 border-b border-slate-100 flex flex-col sm:flex-row gap-2 sm:items-center justify-between">
+              <div class="flex items-center gap-2">
+                <h3 class="text-sm font-bold text-slate-900">전체 개념 목록 (${filtered.length})</h3>
+                ${state.subjectFilter !== 'all' ? `<button id="btn-clear-sfilter" class="text-[11px] font-semibold text-blue-600 hover:underline">필터 해제</button>` : ''}
+              </div>
+              <input id="subject-search" type="text" value="${escapeHtml(state.searchQuery)}" placeholder="개념·공식·단원 검색..." class="px-3 py-1.5 text-xs sm:text-sm rounded-lg border border-slate-200 focus:outline-none focus:border-blue-500 w-full sm:w-56" />
+            </div>
+            <div>
+              ${listRows}
+            </div>
+          </div>
+        `;
+
+        container.querySelectorAll('.sfilter-card').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const id = btn.dataset.sfilter;
+            state.subjectFilter = state.subjectFilter === id ? 'all' : id;
+            renderSubjects();
+          });
+        });
+
+        const clearBtn = container.querySelector('#btn-clear-sfilter');
+        if (clearBtn) {
+          clearBtn.addEventListener('click', () => {
+            state.subjectFilter = 'all';
+            renderSubjects();
+          });
+        }
+
+        const searchEl = container.querySelector('#subject-search');
+        searchEl.addEventListener('input', (e) => {
+          state.searchQuery = e.target.value;
+          const pos = e.target.selectionStart;
+          renderSubjects();
+          const newInput = document.getElementById('subject-search');
+          if (newInput) {
+            newInput.focus();
+            newInput.setSelectionRange(pos, pos);
+          }
+        });
+
+        container.querySelectorAll('.open-card-btn').forEach(btn => {
+          btn.addEventListener('click', () => openCard(btn.dataset.open));
+        });
+      }
+
+      function renderManage() {
+        const container = document.getElementById('view-manage');
+        const subOpts = SUBJECTS.map(s => `<option value="${s.id}">${escapeHtml(s.name)}</option>`).join('');
+
+        container.innerHTML = `
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 mb-5">
+            <h2 class="text-base font-bold text-slate-900 mb-1">내 기출·개념 카드 추가</h2>
+            <p class="text-xs text-slate-500 mb-4">공부하면서 틀린 기출문제나 핵심 공식을 직접 추가하면 브라우저에 저장됩니다.</p>
+
+            <form id="add-card-form" class="space-y-3">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">과목</label>
+                  <select name="subject" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 bg-white focus:outline-none focus:border-blue-500">
+                    ${subOpts}
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">단원명</label>
+                  <input name="unit" required placeholder="예: 정자계, 변압기, KEC" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 focus:outline-none focus:border-blue-500" />
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">개념 제목</label>
+                <input name="title" required placeholder="예: 비오-사바르 법칙" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 focus:outline-none focus:border-blue-500" />
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">핵심 공식 / 기준</label>
+                <input name="formula" required placeholder="예: H = I / (2πr) [A/m]" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 focus:outline-none focus:border-blue-500" />
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">핵심 설명</label>
+                <textarea name="summary" rows="2" required placeholder="개념의 핵심 원리를 짧게 정리해 주세요." class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 focus:outline-none focus:border-blue-500"></textarea>
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">전자공학 리마인드 (선택)</label>
+                <input name="eeHint" placeholder="익숙한 전자공학 개념과 연결하는 한 줄 메모" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 focus:outline-none focus:border-blue-500" />
+              </div>
+
+              <div class="pt-2 border-t border-slate-100">
+                <label class="block text-xs font-semibold text-slate-700 mb-1">문제</label>
+                <textarea name="question" rows="2" required placeholder="4지선다 기출/응용 문제를 입력하세요." class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 focus:outline-none focus:border-blue-500"></textarea>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <input name="c0" required placeholder="보기 1" class="px-3 py-2 text-sm rounded-xl border border-slate-200 focus:outline-none focus:border-blue-500" />
+                <input name="c1" required placeholder="보기 2" class="px-3 py-2 text-sm rounded-xl border border-slate-200 focus:outline-none focus:border-blue-500" />
+                <input name="c2" required placeholder="보기 3" class="px-3 py-2 text-sm rounded-xl border border-slate-200 focus:outline-none focus:border-blue-500" />
+                <input name="c3" required placeholder="보기 4" class="px-3 py-2 text-sm rounded-xl border border-slate-200 focus:outline-none focus:border-blue-500" />
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">정답 번호</label>
+                  <select name="answerIndex" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 bg-white focus:outline-none focus:border-blue-500">
+                    <option value="0">1번</option>
+                    <option value="1">2번</option>
+                    <option value="2">3번</option>
+                    <option value="3">4번</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">빈도 태그</label>
+                  <select name="frequency" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 bg-white focus:outline-none focus:border-blue-500">
+                    <option value="최빈출">최빈출</option>
+                    <option value="빈출">빈출</option>
+                    <option value="기본">기본</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">풀이 해설</label>
+                <textarea name="explanation" rows="2" required placeholder="정답이 나오는 풀이 과정을 입력하세요." class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 focus:outline-none focus:border-blue-500"></textarea>
+              </div>
+
+              <button type="submit" class="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold transition">카드 저장하기</button>
+            </form>
+          </div>
+
+          <!-- Backup / Import / Reset -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6">
+            <h3 class="text-sm font-bold text-slate-900 mb-1">데이터 백업 · 가져오기</h3>
+            <p class="text-xs text-slate-500 mb-4">기출 분석 데이터를 JSON으로 내보내거나 가져올 수 있습니다. 현재 총 <strong>${state.cards.length}개</strong> 카드가 저장되어 있어요.</p>
+
+            <div class="flex flex-wrap gap-2">
+              <button id="btn-export-json" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold transition flex items-center gap-1.5">
+                <i data-lucide="download" class="w-4 h-4"></i><span>JSON 내보내기</span>
+              </button>
+              <label class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs sm:text-sm font-semibold transition cursor-pointer flex items-center gap-1.5">
+                <i data-lucide="upload" class="w-4 h-4"></i><span>JSON 가져오기</span>
+                <input id="input-import-json" type="file" accept=".json,application/json" class="hidden" />
+              </label>
+              <button id="btn-open-reset" class="ml-auto px-4 py-2 rounded-xl border border-rose-200 text-rose-700 hover:bg-rose-50 text-xs sm:text-sm font-semibold transition">초기화</button>
+            </div>
+          </div>
+        `;
+
+        container.querySelector('#add-card-form').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const fd = new FormData(e.target);
+          const newCard = {
+            id: `c-user-${Date.now()}`,
+            subject: fd.get('subject'),
+            unit: fd.get('unit').trim(),
+            title: fd.get('title').trim(),
+            frequency: fd.get('frequency'),
+            kecValid: true,
+            formula: fd.get('formula').trim(),
+            summary: fd.get('summary').trim(),
+            eeHint: (fd.get('eeHint') || '').trim() || '직접 정리한 나만의 핵심 개념 카드예요.',
+            question: fd.get('question').trim(),
+            choices: [fd.get('c0').trim(), fd.get('c1').trim(), fd.get('c2').trim(), fd.get('c3').trim()],
+            answerIndex: Number(fd.get('answerIndex')),
+            explanation: fd.get('explanation').trim()
+          };
+          if (!validCard(newCard)) return showToast('필수 항목에 공백만 입력할 수 없습니다.');
+          state.cards.push(newCard);
+          state.currentCardId = newCard.id;
+          selectedChoice = null;
+          answerRevealed = false;
+          const saved = saveState();
+          updateHeader();
+          e.target.reset();
+          if (saved) showToast('새 카드가 추가되었습니다!');
+          switchTab('today');
+        });
+
+        container.querySelector('#btn-export-json').addEventListener('click', () => {
+          const blob = new Blob([JSON.stringify(snapshot(state), null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `jeongi_daily_backup_${todayStr()}.json`;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          URL.revokeObjectURL(url);
+          showToast('JSON 백업 파일을 다운로드했습니다.');
+        });
+
+        container.querySelector('#input-import-json').addEventListener('change', (e) => {
+          const file = e.target.files?.[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            try {
+              const restored = restoreState(JSON.parse(reader.result));
+              if (!confirm('현재 카드와 학습 기록을 가져온 파일로 교체할까요? 카드 목록만 있으면 진도가 초기화됩니다.')) return;
+              if (!saveState(restored)) return;
+              state = restored;
+              selectedChoice = null;
+              answerRevealed = false;
+              switchTab('manage');
+              showToast(`${state.cards.length}개의 카드를 불러왔습니다.`);
+            } catch (err) {
+              showToast('파일을 읽을 수 없습니다. JSON 형식을 확인해 주세요.');
+            }
+          };
+          reader.onerror = () => showToast('파일을 읽지 못했습니다.');
+          e.target.value = '';
+          reader.readAsText(file);
+        });
+
+        container.querySelector('#btn-open-reset').addEventListener('click', () => {
+          document.getElementById('reset-modal').classList.remove('hidden');
+        });
+      }
+
+      function renderActiveTab() {
+        if (state.activeTab === 'today') renderToday();
+        else if (state.activeTab === 'review') renderReview();
+        else if (state.activeTab === 'subjects') renderSubjects();
+        else if (state.activeTab === 'manage') renderManage();
+      }
+
+      // Wire global tab buttons
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      // Reset modal buttons
+      document.getElementById('btn-cancel-reset').addEventListener('click', () => {
+        document.getElementById('reset-modal').classList.add('hidden');
+      });
+      document.getElementById('btn-confirm-reset').addEventListener('click', () => {
+        try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+        state = defaultState();
+        selectedChoice = null;
+        answerRevealed = false;
+        document.getElementById('reset-modal').classList.add('hidden');
+        switchTab('today');
+        showToast('학습 기록이 초기화되었습니다.');
+      });
+
+      // Sync external cards.json on GitHub Pages (merges any newly added IDs without overwriting user edits/progress)
+      async function syncExternalCards() {
+        try {
+          const res = await fetch('./cards.json', { cache: 'no-store' });
+          if (!res.ok) return;
+          const external = await res.json();
+          if (!Array.isArray(external)) return;
+          const existingIds = new Set(state.cards.map(c => c.id));
+          let added = 0;
+          external.forEach(item => {
+            if (validCard(item) && !existingIds.has(item.id)) {
+              existingIds.add(item.id);
+              state.cards.push(item);
+              added += 1;
+            }
+          });
+          if (added > 0) {
+            const saved = saveState();
+            updateHeader();
+            if (state.activeTab !== 'manage') renderActiveTab();
+            if (window.lucide) lucide.createIcons();
+            if (saved) showToast(`cards.json에서 새 카드 ${added}개를 불러왔습니다.`);
+          }
+        } catch (e) {
+          // Local file:// preview or offline fallback uses bundled DEFAULT_CARDS
+        }
+      }
+
+      // Initial render
+      switchTab('today');
+      syncExternalCards();
+    })();
+  </script>
+</body>
+</html>
